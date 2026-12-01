@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'project-desk:' + self.registration.scope;
-const BUILD_ID = '18669e5-stable';
+const BUILD_ID = '2c32eb7-stable';
 const CACHE_NAME = CACHE_PREFIX + ':' + BUILD_ID;
 const AI_RUNTIME_CACHE = CACHE_PREFIX + ':ai-runtime-v1';
 
@@ -12,7 +12,7 @@ const CORE_ASSETS = [
   './pwa-512x512.png'
   , "./assets/project-desk-icon-Dh_qYnAx.png"
 , "./assets/index-BNIXxO3o.css"
-, "./assets/index-7MytHdsT.js"
+, "./assets/index-BrTJMywO.js"
 ];
 
 self.addEventListener('install', (event) => {
