@@ -1,7 +1,7 @@
 (() => {
   const root = document.getElementById('root');
   const downloadPage = 'https://widiru83.github.io/project-desk-/';
-  const oldRelease = 'https://github.com/widiru83/project-desk-/releases/tag/v1.2.5';
+  const oldRelease = 'https://github.com/widiru83/project-desk-/releases/tag/v1.3.4';
 
   function updateDownloadLinks() {
     for (const link of root.querySelectorAll('a[href]')) {
