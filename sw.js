@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'project-desk:' + self.registration.scope;
-const BUILD_ID = '50f8e6e-stable';
+const BUILD_ID = 'd999ba6-stable';
 const CACHE_NAME = CACHE_PREFIX + ':' + BUILD_ID;
 const AI_RUNTIME_CACHE = CACHE_PREFIX + ':ai-runtime-v1';
 
@@ -12,8 +12,8 @@ const CORE_ASSETS = [
   './pwa-512x512.png'
   , "./assets/project-desk-icon-Dh_qYnAx.png"
 , "./assets/index-CsJwP9Kl.css"
-, "./assets/index-DGy9VdHm.js"
-, "./assets/ImportModal-YJizrErI.js"
+, "./assets/index-C76tFW0D.js"
+, "./assets/ImportModal-CV-0OZwW.js"
 , "./assets/projectRecordWorker-Cju1koN4.js"
 , "./assets/planningWorker-Blyd_Eg8.js"
 , "./assets/reportWorker-DeUSvkZG.js"
