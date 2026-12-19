@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-project_desk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      POSTGRES_DB: ${POSTGRES_DB:-project_desk}
+    networks:
+      - project_desk_net
+    volumes:
+      - project_desk_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-project_desk} -d ${POSTGRES_DB:-project_desk}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: ${PROJECT_DESK_IMAGE:-ghcr.io/widiru83/project-desk-enterprise:v1.3.5-eval}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - project_desk_net
+    ports:
+      - "127.0.0.1:${PORT:-8080}:8080"
+    environment:
+      APP_ENV: ${APP_ENV:-evaluation}
+      BIND_ADDR: "0.0.0.0"
+      PORT: "8080"
+      DIST_DIR: "/app/dist"
+      DATABASE_URL: "postgres://${POSTGRES_USER:-project_desk}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@db:5432/${POSTGRES_DB:-project_desk}?sslmode=disable"
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET must be at least 32 characters}"
+      BOOTSTRAP_TOKEN_FILE: "/tmp/project-desk-bootstrap.token"
+      INITIAL_BOOTSTRAP_TOKEN: "${INITIAL_BOOTSTRAP_TOKEN:-}"
+      ALLOW_SELF_REGISTRATION: "${ALLOW_SELF_REGISTRATION:-false}"
+      OLLAMA_URL: "${OLLAMA_URL:-http://host.docker.internal:11434}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/api/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+networks:
+  project_desk_net:
+    driver: bridge
+
+volumes:
+  project_desk_pgdata:
