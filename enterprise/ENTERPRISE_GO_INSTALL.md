@@ -8,7 +8,8 @@
 
 ## 1. Prerequisites
 - Docker Engine `24+` and Docker Compose v2 (`docker compose version`).
-- Supported image architectures: `linux/amd64` and `linux/arm64` (Apple Silicon / ARM64 servers & x86_64 Linux).
+- Prebuilt GHCR image architecture (verified): `linux/arm64` (Apple Silicon / ARM64 servers).
+- `x86_64` / `linux/amd64` hosts: build locally from source with `docker compose up -d --build`.
 
 ---
 
