@@ -1,6 +1,6 @@
 # Project Desk Enterprise Go — Self-Hosted Installation Guide (Public Evaluation)
 
-**Version:** `v1.3.5-eval`  
+**Version:** `v1.3.6-eval` (multi-architecture; rollback tag `v1.3.5-eval` preserved for `linux/arm64`)  
 **Stack:** Go 1.24 Modular Monolith + Embedded React Six-Perspective UI + PostgreSQL 17  
 **License / Cost:** Free Self-Hosted Public Evaluation Edition (`Rp0` OPEX)
 
@@ -8,19 +8,20 @@
 
 ## 1. Prerequisites
 - Docker Engine `24+` and Docker Compose v2 (`docker compose version`).
-- Prebuilt GHCR image architecture (verified): `linux/arm64` (Apple Silicon / ARM64 servers).
-- `x86_64` / `linux/amd64` hosts: build locally from source with `docker compose up -d --build`.
+- Prebuilt GHCR multi-architecture image (`ghcr.io/widiru83/project-desk-enterprise:v1.3.6-eval`): `linux/arm64` (verified natively on Apple Silicon / Colima) and `linux/amd64` (verified under QEMU `x86_64` emulation on Colima; not yet tested on native `x86_64` hardware).
+- No private repository access is required.
 
 ---
 
 ## 2. Quick Start (Prebuilt GHCR Image)
 
-1. Download `docker-compose.ghcr.yml` and `env.example`:
+1. Download the all-in-one installation ZIP (`project-desk-enterprise-v1.3.6-eval.zip`) or fetch `docker-compose.yml` and `.env` directly:
    ```bash
    mkdir -p project-desk-enterprise && cd project-desk-enterprise
    curl -fsSL https://widiru83.github.io/project-desk-web/enterprise/docker-compose.ghcr.yml -o docker-compose.yml
    curl -fsSL https://widiru83.github.io/project-desk-web/enterprise/env.example -o .env
    ```
+   *(Or download the ZIP: `https://widiru83.github.io/project-desk-web/enterprise/project-desk-enterprise-v1.3.6-eval.zip`)*
 2. Generate strong secrets in `.env`:
    ```bash
    # Replace placeholders with random secrets
