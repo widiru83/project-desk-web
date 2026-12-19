@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Desk — The Practical Management Operating System | Widiru Studio</title>
+  <meta name="description" content="Always Free, local-first, offline-ready Web PWA for PMO, Scrum & Agile, Product Management, and Operations. Own your data with encrypted backups." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://widiru83.github.io/project-desk-web/landing.html" />
+  <meta property="og:title" content="Project Desk — Manage with Clarity. Deliver with Confidence." />
+  <meta property="og:description" content="Always Free Web Edition: 4 Management Perspectives, local-first IndexedDB storage, offline PWA, and portable encrypted backups by Widiru Studio." />
+  <meta property="og:image" content="https://widiru83.github.io/project-desk-web/og-image.png" />
+  <link rel="icon" type="image/png" href="./pwa-192x192.png" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(15, 23, 42, 0.82);
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #2563eb;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --purple: #8b5cf6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(ellipse at 50% 0%, #111c36 0%, var(--bg) 65%);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 0; border-bottom: 1px solid rgba(30,41,59,0.75);
+      flex-wrap: wrap; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .nav-links { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+    .nav-links a:hover { color: #fff; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      transition: all 0.15s ease; cursor: pointer; border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 8px 24px rgba(37,99,235,0.28); }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-emerald { background: #059669; color: #fff; }
+    .btn-emerald:hover { background: #047857; }
+    .btn-outline { background: rgba(15,23,42,0.85); color: #e2e8f0; border-color: #334155; }
+    .btn-outline:hover { border-color: #64748b; background: #1e293b; }
+    .hero { text-align: center; padding: 56px 0 44px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(16,185,129,0.12); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35);
+      margin-bottom: 16px;
+    }
+    h1 { font-size: clamp(28px, 4.4vw, 46px); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; max-width: 840px; margin: 0 auto 14px; }
+    .hero p { color: var(--muted); font-size: clamp(14px, 1.8vw, 17px); max-width: 720px; margin: 0 auto 26px; }
+    .hero-cta { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .section { padding: 44px 0; border-top: 1px solid rgba(30,41,59,0.65); }
+    .section-title { font-size: 23px; font-weight: 800; margin-bottom: 8px; text-align: center; }
+    .section-sub { color: var(--muted); font-size: 14px; text-align: center; max-width: 680px; margin: 0 auto 28px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px;
+    }
+    .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .card p, .card li { font-size: 13px; color: var(--muted); }
+    .card ul { list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .card li::before { content: "✓ "; color: var(--emerald); font-weight: 700; }
+    .badge {
+      display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; padding: 3px 8px; border-radius: 999px; margin-bottom: 8px;
+    }
+    .b-blue { background: rgba(37,99,235,0.18); color: #93c5fd; border: 1px solid rgba(37,99,235,0.35); }
+    .b-green { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+    .b-purple { background: rgba(139,92,246,0.18); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.35); }
+    .b-amber { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .shot-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .shot-card img { width: 100%; height: auto; display: block; border-bottom: 1px solid var(--border); }
+    .shot-cap { padding: 12px 14px; font-size: 12px; color: var(--muted); }
+    .shot-cap strong { color: var(--text); display: block; margin-bottom: 2px; }
+    .trust-note { font-size: 12px; color: #cbd5e1; background: rgba(30,41,59,0.5); border: 1px solid #334155; border-radius: 12px; padding: 12px 14px; margin-top: 16px; }
+    footer { padding: 32px 0; border-top: 1px solid var(--border); text-align: center; font-size: 12px; color: var(--muted); }
+    @media (max-width: 640px) { .hero { padding: 38px 0 28px; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav aria-label="Primary navigation">
+      <a href="./landing.html" class="brand">
+        <img src="./pwa-192x192.png" alt="Project Desk logo" />
+        <span>Project Desk <span style="color:#94a3b8;font-weight:500;font-size:12px;">by Widiru Studio</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="#povs" data-i18n="nav_povs">4 Perspectives</a>
+        <a href="#screenshots" data-i18n="nav_screens">Screenshots</a>
+        <a href="#trust" data-i18n="nav_trust">Privacy &amp; Backups</a>
+        <a href="#releases" data-i18n="nav_releases">Stable vs Labs</a>
+        <button id="langToggleBtn" type="button" class="btn btn-outline" style="padding:6px 12px;font-size:12px;" title="Switch language (EN / ID)">EN / ID</button>
+        <a href="./" class="btn btn-primary" style="padding:8px 14px;" data-i18n="nav_launch">Launch Web Edition →</a>
+      </div>
+    </nav>
+
+    <main>
+      <section class="hero">
+        <div class="pill" data-i18n="hero_pill">● Always Free Web Edition · Local-First IndexedDB · Offline-Ready PWA</div>
+        <h1 data-i18n="hero_title">Start Independently. Connect Selectively. Scale Strategically.</h1>
+        <p data-i18n="hero_sub">
+          From Strategy to Execution. From Execution to Value. Project Desk is the practical management operating system for PMO &amp; Waterfall, Scrum &amp; Agile, Product Management, and Operations—stored locally in your browser with portable encrypted backups and zero mandatory sign-up.
+        </p>
+        <div class="hero-cta">
+          <a id="resumeWorkspaceBtn" href="./" class="btn btn-emerald" style="display:none;" data-i18n="cta_resume">Resume Last Workspace →</a>
+          <a href="./" class="btn btn-primary" data-i18n="cta_stable">Launch Free Web Edition (Stable) →</a>
+          <a href="./labs/" class="btn btn-outline" data-i18n="cta_labs">Explore Labs Preview (Agile &amp; EBM)</a>
+          <a href="https://chromewebstore.google.com/detail/fjcpjpepgojokomlmgfnakkgmkmibclp" target="_blank" rel="noopener" class="btn btn-outline" data-i18n="cta_ext">Official Chrome Extension</a>
+        </div>
+      </section>
+
+      <section id="povs" class="section">
+        <h2 class="section-title" data-i18n="pov_title">Four Management Perspectives. One Source of Truth.</h2>
+        <p class="section-sub" data-i18n="pov_sub">Switch Workspace POV anytime without duplicating projects, tasks, or business outcomes. Explore synthetic sample workspaces immediately with zero registration.</p>
+        <div class="grid-4">
+          <div class="card">
+            <span class="badge b-blue">Stable + Labs</span>
+            <h3 data-i18n="pov1_t">PMO &amp; Waterfall</h3>
+            <p data-i18n="pov1_d">Schedule control, cost tracking, and governance from strategy to benefits realization.</p>
+            <ul>
+              <li>Hierarchical WBS, CPM Gantt &amp; S-Curve EVM</li>
+              <li>Strategy Map &amp; Portfolio What-If (Labs)</li>
+              <li>Executive Command Center &amp; Benefits Realization (Labs)</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="badge b-green">Stable + Labs</span>
+            <h3 data-i18n="pov2_t">Scrum &amp; Agile</h3>
+            <p data-i18n="pov2_d">Sprint execution, empirical flow analytics, team effectiveness, and EBM value.</p>
+            <ul>
+              <li>Sprint Board &amp; Configurable WIP Policy</li>
+              <li>Actual Burndown/Burnup &amp; Flow Metrics (Labs)</li>
+              <li>EBM 2026 &amp; Monte Carlo P85 Forecast (Labs)</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="badge b-purple">Stable + Labs</span>
+            <h3 data-i18n="pov3_t">Product Management</h3>
+            <p data-i18n="pov3_d">Connect strategy, discovery, roadmap prioritization, outcomes, and growth without duplication.</p>
+            <ul>
+              <li>RICE Scoring &amp; Now / Next / Later</li>
+              <li>Strategy, Discovery &amp; Planning A–C (Labs)</li>
+              <li>Growth, Retention &amp; Lifecycle D (Labs)</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="badge b-amber">Stable + Labs</span>
+            <h3 data-i18n="pov4_t">Operations &amp; Maintenance</h3>
+            <p data-i18n="pov4_d">Run recurring processes, SLAs, incidents, and CAPA/PDCA improvements.</p>
+            <ul>
+              <li>SLA Queue &amp; Asset Expiry Watch</li>
+              <li>Multi-Industry Process Templates (Labs)</li>
+              <li>Control Tower &amp; Operational Copilot (Labs)</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="screenshots" class="section">
+        <h2 class="section-title" data-i18n="shot_title">Real Application Previews (Synthetic Practice Data)</h2>
+        <p class="section-sub" data-i18n="shot_sub">Captured directly from Project Desk Labs Edition using synthetic Digital Customer Onboarding Product data—no fabricated mockups.</p>
+        <div class="grid-2">
+          <div class="shot-card">
+            <img src="./screenshots/scrum_foundation_labs.png" alt="Scrum Foundation Labs workspace screenshot" loading="lazy" />
+            <div class="shot-cap">
+              <strong>Scrum Foundation (Labs Preview)</strong>
+              Scrum Guide 2020 accountabilities, Product Goal, DoD-gated Increments &amp; Practice Case.
+            </div>
+          </div>
+          <div class="shot-card">
+            <img src="./screenshots/agile_empirical_analytics_labs.png" alt="Empirical Agile Analytics Labs workspace screenshot" loading="lazy" />
+            <div class="shot-cap">
+              <strong>Empirical Analytics (Labs Preview)</strong>
+              Actual Burndown/Burnup, immutable Sprint Velocity, Cycle Time &amp; CFD without interpolation.
+            </div>
+          </div>
+          <div class="shot-card">
+            <img src="./screenshots/team_effectiveness_labs.png" alt="Team Effectiveness Labs workspace screenshot" loading="lazy" />
+            <div class="shot-cap">
+              <strong>Team Effectiveness (Labs Preview)</strong>
+              Sprint Capacity, Daily Scrum, Impediment Register, Retro Improvements &amp; Working Agreements.
+            </div>
+          </div>
+          <div class="shot-card">
+            <img src="./screenshots/ebm_value_agility_labs.png" alt="Value and Organizational Agility EBM Labs screenshot" loading="lazy" />
+            <div class="shot-cap">
+              <strong>Value &amp; Organizational Agility — EBM 2026 (Labs Preview)</strong>
+              4 Key Value Areas (CV, UV, T2M, A2I), Experiments, Cross-Team Dependencies &amp; Monte Carlo P85.
+            </div>
+          </div>
+          <div class="shot-card">
+            <img src="./screenshots/product_strategy_labs.png" alt="Product Strategy and Positioning Labs screenshot" loading="lazy" />
+            <div class="shot-cap">
+              <strong>Product Strategy &amp; Positioning (Labs Preview)</strong>
+              Product Identity, Versioned Vision, Unvalidated vs Evidence-Backed Segments &amp; Success Measures.
+            </div>
+          </div>
+          <div class="shot-card">
+            <img src="./screenshots/product_growth_labs.png" alt="Product Growth and Lifecycle Labs screenshot" loading="lazy" />
+            <div class="shot-cap">
+              <strong>Product Growth &amp; Lifecycle (Labs Preview)</strong>
+              North Star, Activation, Cohort Retention, Funnel, Economics &amp; Lifecycle Decisions (zero auto-telemetry).
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="roles-industries" class="section">
+        <h2 class="section-title" data-i18n="roles_title">Built for Every Role &amp; Real-World Industry</h2>
+        <p class="section-sub" data-i18n="roles_sub">Choose your management perspective without adding unnecessary complexity. Reference operational templates are available in Labs for Logistics, IT Operations, and Maintenance.</p>
+        <div class="grid-3">
+          <div class="card">
+            <span class="badge b-blue">Roles</span>
+            <h3>PMO, Executive &amp; Project Leads</h3>
+            <p>Executives, Heads of PMO, Portfolio/Program/Project Managers, and working-level contributors track WBS, CPM, S-Curve EVM, and Strategy Maps.</p>
+          </div>
+          <div class="card">
+            <span class="badge b-purple">Roles</span>
+            <h3>Product, Scrum &amp; Operations</h3>
+            <p>Product Managers, Product Owners, Scrum Masters, Agile Teams, and Operations Managers share one canonical workspace across 4 POVs.</p>
+          </div>
+          <div class="card">
+            <span class="badge b-amber">Industries</span>
+            <h3>Supported Industry Contexts</h3>
+            <p>IT &amp; Digital Transformation, Banking &amp; Financial Services, Logistics &amp; Distribution, Manufacturing, Public Sector, and Professional Services.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="trust" class="section">
+        <h2 class="section-title" data-i18n="trust_title">Local-First Storage, Privacy &amp; Honest Disclosures</h2>
+        <p class="section-sub" data-i18n="trust_sub">Your project data stays in your browser’s IndexedDB unless you explicitly export or back it up.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3 data-i18n="tr1_t">IndexedDB + Offline PWA</h3>
+            <p data-i18n="tr1_d">Works offline after first load. Browser storage can still be cleared by OS/browser eviction if unbacked—always keep portable backups.</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="tr2_t">Encrypted Portable Backups</h3>
+            <p data-i18n="tr2_d">Export AES-256-GCM encrypted <code>.enc.pdpack</code> archives, JSON workspace backups, or CSV/XLSX reports anytime. Losing your passphrase makes encrypted backups unrecoverable.</p>
+          </div>
+          <div class="card">
+            <h3 data-i18n="tr3_t">Explicit Consent &amp; Transparency</h3>
+            <p data-i18n="tr3_d">Optional usage analytics are OFF by default and never collect project contents or credentials. No Scrum.org/PMI software certification is claimed.</p>
+          </div>
+        </div>
+        <div class="trust-note" data-i18n="trust_note">
+          <strong>Important Edition &amp; Data Notice:</strong> Active browser IndexedDB records are not application-level encrypted at rest; keep AES-256-GCM <code>.enc.pdpack</code> backups for confidential workspaces. <strong>Always Free Web Edition</strong> stays free with zero mandatory account; <strong>Chrome Extension Editions</strong> (separate optional plans) and <strong>Enterprise Go Self-Hosted Edition</strong> (*Planned*) remain distinct.
+        </div>
+      </section>
+
+      <section id="releases" class="section">
+        <h2 class="section-title" data-i18n="rel_title">Edition Status, Learning Resources &amp; Widiru Studio</h2>
+        <div class="grid-3">
+          <div class="card">
+            <span class="badge b-blue">Stable vs Labs</span>
+            <h3>Release Transparency</h3>
+            <p><strong>Stable (v1.3.4):</strong> Production Web PWA with WBS, Gantt CPM, S-Curve EVM, Kanban, Encrypted Backup &amp; User Guide.<br/><strong>Labs Preview:</strong> Resource Intelligence, Operational Excellence, Agile &amp; EBM A–D, Strategic PMO A–D, Product Management A–D, and Integrated Management Intelligence (IMI/ERI) undergoing verification before Stable promotion. <strong>Enterprise Go Self-Hosted Edition:</strong> Planned.</p>
+          </div>
+          <div class="card">
+            <span class="badge b-green">Learning</span>
+            <h3>User Guide &amp; Practice Case</h3>
+            <p>Built-in bilingual (EN/ID) User Guide, Spotlight Search (<code>⌘K / Ctrl+K</code>), deterministic Copilot, and synthetic practice workspaces (*Nusantara Cold-Chain Logistics* &amp; *Digital Customer Onboarding*).</p>
+          </div>
+          <div class="card">
+            <span class="badge b-amber">Founder</span>
+            <h3>Widiru Studio</h3>
+            <p>Founded by <strong>Widi Raspito Utomo</strong>. Built with a zero-bloat philosophy: help first, earn trust, and respect user data sovereignty.</p>
+            <p style="margin-top:8px;">
+              <a href="./privacy.html" style="text-decoration:underline;">Privacy Policy</a> ·
+              <a href="./terms.html" style="text-decoration:underline;">Terms</a> ·
+              <a href="mailto:widi.raspito@outlook.com" style="text-decoration:underline;">Email</a> ·
+              <a href="https://wa.me/6287730742831" target="_blank" rel="noopener" style="text-decoration:underline;">WhatsApp</a>
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>© 2026 Widiru Studio · Project Desk Web Edition (Always Free, Local-First, Offline-Ready).</p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const i18n = {
+        en: {
+          nav_povs: '4 Perspectives',
+          nav_screens: 'Screenshots',
+          nav_trust: 'Privacy & Backups',
+          nav_releases: 'Stable vs Labs',
+          nav_launch: 'Launch Web Edition →',
+          hero_pill: '● Always Free Web Edition · Local-First IndexedDB · Offline-Ready PWA',
+          hero_title: 'Start Independently. Connect Selectively. Scale Strategically.',
+          hero_sub: 'From Strategy to Execution. From Execution to Value. Project Desk is the practical management operating system for PMO & Waterfall, Scrum & Agile, Product Management, and Operations—stored locally in your browser with portable encrypted backups and zero mandatory sign-up.',
+          cta_resume: 'Resume Last Workspace →',
+          cta_stable: 'Launch Free Web Edition (Stable) →',
+          cta_labs: 'Explore Labs Preview (Agile & EBM)',
+          cta_ext: 'Official Chrome Extension',
+          pov_title: 'Four Management Perspectives. One Source of Truth.',
+          pov_sub: 'Switch Workspace POV anytime without duplicating projects, tasks, or business outcomes. Explore synthetic sample workspaces immediately with zero registration.',
+          shot_title: 'Real Application Previews (Synthetic Practice Data)',
+          shot_sub: 'Captured directly from Project Desk Labs Edition using synthetic Digital Customer Onboarding Product data—no fabricated mockups.',
+          trust_title: 'Local-First Storage, Privacy & Honest Disclosures',
+          trust_sub: 'Your project data stays in your browser’s IndexedDB unless you explicitly export or back it up.',
+          rel_title: 'Edition Status, Learning Resources & Widiru Studio',
+        },
+        id: {
+          nav_povs: '4 Perspektif',
+          nav_screens: 'Tangkapan Layar',
+          nav_trust: 'Privasi & Backup',
+          nav_releases: 'Stable vs Labs',
+          nav_launch: 'Buka Edisi Web →',
+          hero_pill: '● Edisi Web Selalu Gratis · IndexedDB Lokal-Utama · PWA Siap Offline',
+          hero_title: 'Mulai Secara Mandiri. Hubungkan Secara Selektif. Kembangkan Secara Strategis.',
+          hero_sub: 'Dari Strategi ke Eksekusi. Dari Eksekusi ke Nilai. Project Desk adalah sistem operasi manajemen praktis untuk PMO & Waterfall, Scrum & Agile, Product Management, dan Operasional—tersimpan lokal di browser Anda dengan backup terenkripsi portabel tanpa wajib daftar.',
+          cta_resume: 'Lanjutkan Workspace Terakhir →',
+          cta_stable: 'Buka Edisi Web Gratis (Stable) →',
+          cta_labs: 'Coba Pratinjau Labs (Agile & EBM)',
+          cta_ext: 'Ekstensi Chrome Resmi',
+          pov_title: 'Empat Perspektif Manajemen. Satu Sumber Kebenaran.',
+          pov_sub: 'Ubah Workspace POV kapan saja tanpa menduplikasi proyek, tugas, atau outcome bisnis. Jelajahi contoh workspace sintetis langsung tanpa registrasi.',
+          shot_title: 'Pratinjau Aplikasi Nyata (Data Praktik Sintetis)',
+          shot_sub: 'Diambil langsung dari Project Desk Edisi Labs menggunakan data sintetis Digital Customer Onboarding Product—bukan mockup buatan.',
+          trust_title: 'Penyimpanan Lokal, Privasi & Keterbukaan Jujur',
+          trust_sub: 'Data proyek Anda tetap di IndexedDB browser kecuali Anda mengekspor atau mencadangkannya secara eksplisit.',
+          rel_title: 'Status Edisi, Panduan Belajar & Widiru Studio',
+        }
+      };
+
+      let lang = 'en';
+      const btn = document.getElementById('langToggleBtn');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          lang = lang === 'en' ? 'id' : 'en';
+          document.documentElement.lang = lang;
+          const dict = i18n[lang];
+          document.querySelectorAll('[data-i18n]').forEach(function (el) {
+            const key = el.getAttribute('data-i18n');
+            if (key && dict[key]) el.textContent = dict[key];
+          });
+        });
+      }
+
+      // Returning-user convenience: check local browser storage only (zero network transmission)
+      try {
+        const resumeBtn = document.getElementById('resumeWorkspaceBtn');
+        if (resumeBtn) {
+          const hasLocalProjects = Boolean(localStorage.getItem('project_desk_demo_projects'));
+          if (hasLocalProjects) {
+            resumeBtn.style.display = 'inline-flex';
+          } else if (window.indexedDB && indexedDB.databases) {
+            indexedDB.databases().then(function (dbs) {
+              if (Array.isArray(dbs) && dbs.some(function (d) { return d && d.name && d.name.indexOf('project_desk') === 0; })) {
+                resumeBtn.style.display = 'inline-flex';
+              }
+            }).catch(function () {});
+          }
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
