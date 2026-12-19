@@ -103,7 +103,7 @@
         <span>Project Desk <span style="color:#94a3b8;font-weight:500;font-size:12px;">by Widiru Studio</span></span>
       </a>
       <div class="nav-links">
-        <a href="#povs" data-i18n="nav_povs">4 Perspectives</a>
+        <a href="#povs" data-i18n="nav_povs">6 Perspectives</a>
         <a href="#screenshots" data-i18n="nav_screens">Screenshots</a>
         <a href="#trust" data-i18n="nav_trust">Privacy &amp; Backups</a>
         <a href="#releases" data-i18n="nav_releases">Stable vs Labs</a>
@@ -114,61 +114,86 @@
 
     <main>
       <section class="hero">
-        <div class="pill" data-i18n="hero_pill">● Always Free Web Edition · Local-First IndexedDB · Offline-Ready PWA</div>
-        <h1 data-i18n="hero_title">Start Independently. Connect Selectively. Scale Strategically.</h1>
+        <div class="pill" data-i18n="hero_pill">● Always Free Web Edition (Public Evaluation / Preview) · Local-First IndexedDB · Offline-Ready PWA</div>
+        <h1 data-i18n="hero_title">One Core. Multiple Editions.</h1>
         <p data-i18n="hero_sub">
-          From Strategy to Execution. From Execution to Value. Project Desk is the practical management operating system for PMO &amp; Waterfall, Scrum &amp; Agile, Product Management, and Operations—stored locally in your browser with portable encrypted backups and zero mandatory sign-up.
+          Start Independently. Connect Selectively. Scale Strategically. Project Desk unifies Executive &amp; Strategic Management, PMO, Scrum &amp; Agile, Product Management, Operations, and Resource &amp; Capacity Management in a local-first workspace with AES-256-GCM encrypted backups.
         </p>
         <div class="hero-cta">
           <a id="resumeWorkspaceBtn" href="./" class="btn btn-emerald" style="display:none;" data-i18n="cta_resume">Resume Last Workspace →</a>
-          <a href="./" class="btn btn-primary" data-i18n="cta_stable">Launch Free Web Edition (Stable) →</a>
-          <a href="./labs/" class="btn btn-outline" data-i18n="cta_labs">Explore Labs Preview (Agile &amp; EBM)</a>
+          <a href="./" class="btn btn-primary" data-i18n="cta_stable">Launch Web Edition (Public Evaluation) →</a>
+          <a href="./labs/" class="btn btn-outline" data-i18n="cta_labs">Try Labs Preview</a>
           <a href="https://chromewebstore.google.com/detail/fjcpjpepgojokomlmgfnakkgmkmibclp" target="_blank" rel="noopener" class="btn btn-outline" data-i18n="cta_ext">Official Chrome Extension</a>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px;">
+          <a href="./pdk/PDK-01_Product_Introduction_EN_ID.pdf" target="_blank" rel="noopener" class="btn btn-outline">Product Introduction (PDF)</a>
+          <a href="./pdk/PDK-02_Getting_Started_EN_ID.pdf" target="_blank" rel="noopener" class="btn btn-outline">Getting Started (PDF)</a>
+          <a href="./pdk/PDK-03_Product_Knowledge_EN_ID.pdf" target="_blank" rel="noopener" class="btn btn-outline">Product Knowledge (PDF)</a>
         </div>
       </section>
 
       <section id="povs" class="section">
-        <h2 class="section-title" data-i18n="pov_title">Four Management Perspectives. One Source of Truth.</h2>
+        <h2 class="section-title" data-i18n="pov_title">Six Management Perspectives. One Source of Truth.</h2>
         <p class="section-sub" data-i18n="pov_sub">Switch Workspace POV anytime without duplicating projects, tasks, or business outcomes. Explore synthetic sample workspaces immediately with zero registration.</p>
-        <div class="grid-4">
+        <div class="grid-3">
           <div class="card">
-            <span class="badge b-blue">Stable + Labs</span>
-            <h3 data-i18n="pov1_t">PMO &amp; Waterfall</h3>
-            <p data-i18n="pov1_d">Schedule control, cost tracking, and governance from strategy to benefits realization.</p>
+            <span class="badge b-blue">Web + Labs</span>
+            <h3>Executive &amp; Strategic Management</h3>
+            <p>Direct access to strategic objectives, portfolio performance, financial health, benefits, risks, and organizational resource summaries.</p>
             <ul>
-              <li>Hierarchical WBS, CPM Gantt &amp; S-Curve EVM</li>
-              <li>Strategy Map &amp; Portfolio What-If (Labs)</li>
-              <li>Executive Command Center &amp; Benefits Realization (Labs)</li>
+              <li>Portfolio Dashboard &amp; Strategy Map</li>
+              <li>Benefits Realization &amp; Executive Governance</li>
+              <li>Cross-Portfolio Risk &amp; Cost Overview</li>
             </ul>
           </div>
           <div class="card">
-            <span class="badge b-green">Stable + Labs</span>
-            <h3 data-i18n="pov2_t">Scrum &amp; Agile</h3>
+            <span class="badge b-blue">Web + Labs</span>
+            <h3 data-i18n="pov1_t">PMO &amp; Project Management</h3>
+            <p data-i18n="pov1_d">Schedule control, cost tracking, and governance from WBS to earned value.</p>
+            <ul>
+              <li>Hierarchical WBS, CPM Gantt &amp; S-Curve EVM</li>
+              <li>Risk Register &amp; Change Requests</li>
+              <li>Stakeholders &amp; Project Documents</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="badge b-green">Web + Labs</span>
+            <h3 data-i18n="pov2_t">Agile &amp; Scrum</h3>
             <p data-i18n="pov2_d">Sprint execution, empirical flow analytics, team effectiveness, and EBM value.</p>
             <ul>
               <li>Sprint Board &amp; Configurable WIP Policy</li>
-              <li>Actual Burndown/Burnup &amp; Flow Metrics (Labs)</li>
-              <li>EBM 2026 &amp; Monte Carlo P85 Forecast (Labs)</li>
+              <li>Actual Burndown/Burnup &amp; Flow Metrics</li>
+              <li>EBM 2026 &amp; Monte Carlo P85 Forecast</li>
             </ul>
           </div>
           <div class="card">
-            <span class="badge b-purple">Stable + Labs</span>
+            <span class="badge b-purple">Web + Labs</span>
             <h3 data-i18n="pov3_t">Product Management</h3>
             <p data-i18n="pov3_d">Connect strategy, discovery, roadmap prioritization, outcomes, and growth without duplication.</p>
             <ul>
-              <li>RICE Scoring &amp; Now / Next / Later</li>
-              <li>Strategy, Discovery &amp; Planning A–C (Labs)</li>
-              <li>Growth, Retention &amp; Lifecycle D (Labs)</li>
+              <li>RICE/WSJF Scoring &amp; Now / Next / Later</li>
+              <li>Strategy, Discovery &amp; Opportunity Trees</li>
+              <li>Growth, Retention &amp; Lifecycle</li>
             </ul>
           </div>
           <div class="card">
-            <span class="badge b-amber">Stable + Labs</span>
-            <h3 data-i18n="pov4_t">Operations &amp; Maintenance</h3>
+            <span class="badge b-amber">Web + Labs</span>
+            <h3 data-i18n="pov4_t">Operational Management</h3>
             <p data-i18n="pov4_d">Run recurring processes, SLAs, incidents, and CAPA/PDCA improvements.</p>
             <ul>
               <li>SLA Queue &amp; Asset Expiry Watch</li>
-              <li>Multi-Industry Process Templates (Labs)</li>
-              <li>Control Tower &amp; Operational Copilot (Labs)</li>
+              <li>Multi-Industry Process Templates</li>
+              <li>Control Tower &amp; Operational Copilot</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="badge b-purple">Web + Labs</span>
+            <h3>Resource &amp; Capacity Management</h3>
+            <p>Direct access to resource pools, cross-project allocations, skills, capacity forecasting, histograms, smoothing, and leveling.</p>
+            <ul>
+              <li>Resource Pool &amp; Capacity Histogram</li>
+              <li>Skills, Forecasting &amp; Overallocation</li>
+              <li>Resource Smoothing &amp; Leveling</li>
             </ul>
           </div>
         </div>
@@ -304,19 +329,19 @@
     (function () {
       const i18n = {
         en: {
-          nav_povs: '4 Perspectives',
+          nav_povs: '6 Perspectives',
           nav_screens: 'Screenshots',
           nav_trust: 'Privacy & Backups',
           nav_releases: 'Stable vs Labs',
           nav_launch: 'Launch Web Edition →',
-          hero_pill: '● Always Free Web Edition · Local-First IndexedDB · Offline-Ready PWA',
-          hero_title: 'Start Independently. Connect Selectively. Scale Strategically.',
-          hero_sub: 'From Strategy to Execution. From Execution to Value. Project Desk is the practical management operating system for PMO & Waterfall, Scrum & Agile, Product Management, and Operations—stored locally in your browser with portable encrypted backups and zero mandatory sign-up.',
+          hero_pill: '● Always Free Web Edition (Public Evaluation / Preview) · Local-First IndexedDB · Offline-Ready PWA',
+          hero_title: 'One Core. Multiple Editions.',
+          hero_sub: 'Start Independently. Connect Selectively. Scale Strategically. Project Desk unifies Executive & Strategic Management, PMO, Scrum & Agile, Product Management, Operations, and Resource & Capacity Management in a local-first workspace with AES-256-GCM encrypted backups.',
           cta_resume: 'Resume Last Workspace →',
-          cta_stable: 'Launch Free Web Edition (Stable) →',
-          cta_labs: 'Explore Labs Preview (Agile & EBM)',
+          cta_stable: 'Launch Web Edition (Public Evaluation) →',
+          cta_labs: 'Try Labs Preview',
           cta_ext: 'Official Chrome Extension',
-          pov_title: 'Four Management Perspectives. One Source of Truth.',
+          pov_title: 'Six Management Perspectives. One Source of Truth.',
           pov_sub: 'Switch Workspace POV anytime without duplicating projects, tasks, or business outcomes. Explore synthetic sample workspaces immediately with zero registration.',
           shot_title: 'Real Application Previews (Synthetic Practice Data)',
           shot_sub: 'Captured directly from Project Desk Labs Edition using synthetic Digital Customer Onboarding Product data—no fabricated mockups.',
@@ -325,19 +350,19 @@
           rel_title: 'Edition Status, Learning Resources & Widiru Studio',
         },
         id: {
-          nav_povs: '4 Perspektif',
+          nav_povs: '6 Perspektif',
           nav_screens: 'Tangkapan Layar',
           nav_trust: 'Privasi & Backup',
           nav_releases: 'Stable vs Labs',
           nav_launch: 'Buka Edisi Web →',
-          hero_pill: '● Edisi Web Selalu Gratis · IndexedDB Lokal-Utama · PWA Siap Offline',
-          hero_title: 'Mulai Secara Mandiri. Hubungkan Secara Selektif. Kembangkan Secara Strategis.',
-          hero_sub: 'Dari Strategi ke Eksekusi. Dari Eksekusi ke Nilai. Project Desk adalah sistem operasi manajemen praktis untuk PMO & Waterfall, Scrum & Agile, Product Management, dan Operasional—tersimpan lokal di browser Anda dengan backup terenkripsi portabel tanpa wajib daftar.',
+          hero_pill: '● Edisi Web Selalu Gratis (Evaluasi / Pratinjau Publik) · IndexedDB Lokal-Utama · PWA Siap Offline',
+          hero_title: 'One Core. Multiple Editions.',
+          hero_sub: 'Mulai Secara Mandiri. Hubungkan Secara Selektif. Kembangkan Secara Strategis. Project Desk menyatukan Manajemen Eksekutif & Strategis, PMO, Scrum & Agile, Product Management, Operasional, dan Resource & Capacity Management dalam workspace lokal-utama dengan backup terenkripsi AES-256-GCM.',
           cta_resume: 'Lanjutkan Workspace Terakhir →',
-          cta_stable: 'Buka Edisi Web Gratis (Stable) →',
-          cta_labs: 'Coba Pratinjau Labs (Agile & EBM)',
+          cta_stable: 'Buka Edisi Web (Evaluasi Publik) →',
+          cta_labs: 'Coba Pratinjau Labs',
           cta_ext: 'Ekstensi Chrome Resmi',
-          pov_title: 'Empat Perspektif Manajemen. Satu Sumber Kebenaran.',
+          pov_title: 'Enam Perspektif Manajemen. Satu Sumber Kebenaran.',
           pov_sub: 'Ubah Workspace POV kapan saja tanpa menduplikasi proyek, tugas, atau outcome bisnis. Jelajahi contoh workspace sintetis langsung tanpa registrasi.',
           shot_title: 'Pratinjau Aplikasi Nyata (Data Praktik Sintetis)',
           shot_sub: 'Diambil langsung dari Project Desk Edisi Labs menggunakan data sintetis Digital Customer Onboarding Product—bukan mockup buatan.',
