@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enterprise Go installation | Project Desk</title>
+<style>body{font:1rem/1.6 system-ui,sans-serif;color:#e5e7eb;background:#0f172a;max-width:50rem;margin:2rem auto;padding:0 1rem}a{color:#93c5fd}pre{background:#020617;padding:1rem;overflow:auto;border-radius:.5rem}code{overflow-wrap:anywhere}pre code{overflow-wrap:normal}hr{border:0;border-top:1px solid #475569}li{margin:.6rem 0}</style>
+</head><body><nav aria-label="Project Desk"><a href="../landing.html">← Project Desk</a></nav><main>
+<h1>Project Desk Enterprise Go — Self-Hosted Installation Guide (Public Evaluation)</h1>
+<p><strong>Version:</strong> <code>v1.3.6-eval</code> (multi-architecture; rollback tag <code>v1.3.5-eval</code> preserved for <code>linux/arm64</code>)<br />
+<strong>Stack:</strong> Go 1.24 Modular Monolith + Embedded React Six-Perspective UI + PostgreSQL 17<br />
+<strong>License / Cost:</strong> Free Self-Hosted Public Evaluation Edition (<code>Rp0</code> OPEX)</p>
+<hr />
+<h2>1. Prerequisites</h2>
+<ul>
+<li>Docker Engine <code>24+</code> and Docker Compose v2 (<code>docker compose version</code>).</li>
+<li>Prebuilt GHCR multi-architecture image (<code>ghcr.io/widiru83/project-desk-enterprise:v1.3.6-eval</code>): <code>linux/arm64</code> (verified natively on Apple Silicon / Colima) and <code>linux/amd64</code> (verified under QEMU <code>x86_64</code> emulation on Colima; not yet tested on native <code>x86_64</code> hardware).</li>
+<li>No private repository access is required.</li>
+</ul>
+<hr />
+<h2>2. Quick Start (Prebuilt GHCR Image)</h2>
+<ol>
+<li><a href="https://widiru83.github.io/project-desk-web/enterprise/project-desk-enterprise-v1.3.6-eval.zip">Download and extract the installation ZIP</a>, then open a terminal in the folder containing <code>docker-compose.yml</code> and <code>env.example</code>. Alternatively, download the <a href="https://widiru83.github.io/project-desk-web/enterprise/docker-compose.ghcr.yml">Compose file</a> as <code>docker-compose.yml</code> and the <a href="https://widiru83.github.io/project-desk-web/enterprise/env.example">environment template</a> as <code>env.example</code>.</li>
+<li><strong>First install only:</strong> copy <code>env.example</code> to <code>.env</code>. If <code>.env</code> already exists, keep it. Do not regenerate the password for an existing database volume.</li>
+<li>macOS/Linux: <code>cp -n env.example .env &amp;&amp; chmod 600 .env</code></li>
+<li>PowerShell: <code>if (-not (Test-Path .env)) { Copy-Item env.example .env }</code></li>
+<li>Open <code>.env</code> in a text editor and replace both placeholders. Generate a <strong>different</strong> random hexadecimal value for each secret (e.g. run <code>openssl rand -hex 32</code> twice on macOS/Linux). Hex avoids characters that would need escaping in the database URL. Keep <code>.env</code> private.</li>
+<li>Validate the configuration without printing secrets, pull the public images, and start the services:
+   <code>bash
+   docker compose config --quiet
+   docker compose pull
+   docker compose up -d --wait
+   docker compose ps</code></li>
+<li>When the services are healthy, open <a href="http://127.0.0.1:8080">http://127.0.0.1:8080</a> on the Docker host (adjust the address if you set a different <code>PORT</code>). Use this <strong>one-time</strong> token to create your initial Administrator account, then optionally choose <strong>Seed Demo Workspace</strong> for synthetic data:
+   <code>bash
+   docker compose exec app cat /tmp/project-desk-bootstrap.token</code>
+   Never share the bootstrap token or paste it into a support report. If this instance already has an administrator, sign in instead of running first-time setup again.</li>
+</ol>
+<p><strong>If setup stops:</strong> If the port is taken, set a free <code>PORT</code> in <code>.env</code> and rerun Compose. If health checks fail, review <code>docker compose ps</code> and <code>docker compose logs --tail=80 app db</code> locally. Do not delete the database volume to troubleshoot. The evaluation intentionally binds to loopback; it is not configured for direct network exposure.</p>
+<hr />
+<h2>3. Data Persistence, Backup &amp; Recovery</h2>
+<ul>
+<li>PostgreSQL data is stored in the persistent Docker volume <code>project_desk_pgdata</code>.</li>
+<li>Stopping containers (<code>docker compose down</code>) preserves your database; only <code>docker compose down -v</code> removes volumes.</li>
+<li>Admins can export and restore <strong>AES-256-GCM + PBKDF2-HMAC-SHA-256</strong> encrypted workspace backups via <code>/api/enterprise/backup/export</code> and <code>/api/enterprise/backup/restore</code>.</li>
+<li>For PostgreSQL snapshots:
+  <code>bash
+  docker compose exec db pg_dump -U project_desk -d project_desk &gt; project_desk_backup.sql</code></li>
+</ul>
+<hr />
+<h2>4. Disclosed Evaluation Scope &amp; Support</h2>
+<ul>
+<li>Single-tenant or multi-user self-hosted evaluation with server-enforced RBAC, organization/workspace isolation, audit logs, and six-perspective UI.</li>
+<li>Not claimed: SOC2/ISO/FIPS certification or production HA clustering.</li>
+<li>For feedback or commercial inquiries, see the <a href="https://widiru83.github.io/project-desk-web/privacy.html">Widiru Studio contact section</a>.</li>
+</ul>
+</main></body></html>
