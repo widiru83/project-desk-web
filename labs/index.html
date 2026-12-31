@@ -183,6 +183,36 @@
         overflow: hidden;
         text-overflow: ellipsis;
       }
+      .pd-splash-progress-wrap {
+        width: 100%;
+        max-width: 340px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 2px;
+      }
+      .pd-splash-progress-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--pd-splash-sub);
+      }
+      .pd-splash-progress-track {
+        width: 100%;
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.22);
+        overflow: hidden;
+      }
+      .pd-splash-progress-fill {
+        width: 0%;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #22d3ee, #3b82f6, #10b981);
+        transition: width 60ms linear;
+      }
       .pd-splash-footer {
         display: flex;
         align-items: center;
@@ -307,6 +337,16 @@
               <span class="pd-pov-name">Resource &amp; Capacity</span>
               <span class="pd-pov-desc">Pool · Forecast · Leveling</span>
             </div>
+          </div>
+        </div>
+
+        <div class="pd-splash-progress-wrap" aria-label="Loading progress">
+          <div class="pd-splash-progress-meta">
+            <span id="pd-splash-status">Entering Project Desk...</span>
+            <span id="pd-splash-pct">0%</span>
+          </div>
+          <div class="pd-splash-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pd-splash-progressbar">
+            <div id="pd-splash-progress-fill" class="pd-splash-progress-fill"></div>
           </div>
         </div>
 

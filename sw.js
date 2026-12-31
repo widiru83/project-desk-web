@@ -94,8 +94,8 @@ const CORE_ASSETS = [
 , "./assets/projectRecordWorker-Cju1koN4.js"
 , "./assets/planningWorker-CpKGr4p6.js"
 , "./assets/resourceOptimizationWorker-8G7IMzjT.js"
-, "./assets/reportWorker-CszffRSF.js"
 , "./assets/importWorker-Cgm8iA3Y.js"
+, "./assets/reportWorker-CszffRSF.js"
 ];
 
 self.addEventListener('install', (event) => {

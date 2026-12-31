@@ -66,21 +66,35 @@
     );
   } catch (e) {}
 
-  // Always show full polished hold on hard refresh (reload) or standalone PWA launch;
-  // keep first browser tab visit crisp (~450ms) and warm repeats instant (~250ms).
-  var targetHoldMs = reducedMotion
-    ? 150
-    : isReload || isStandalone
-      ? 1100
-      : isFirstSessionVisit
-        ? 450
-        : 250;
+  // Show 3-second splash showcase with live progress bar (instant skip via button/Esc/Enter).
+  var targetHoldMs = reducedMotion ? 300 : 3000;
+  var rafId = null;
+
+  function updateProgress() {
+    if (dismissed) return;
+    var elapsed = Date.now() - bootAt;
+    var pct = reducedMotion ? 100 : Math.min(100, Math.round((elapsed / targetHoldMs) * 100));
+    var fill = document.getElementById('pd-splash-progress-fill');
+    var pctEl = document.getElementById('pd-splash-pct');
+    var bar = document.getElementById('pd-splash-progressbar');
+    if (fill) fill.style.width = pct + '%';
+    if (pctEl) pctEl.textContent = pct + '%';
+    if (bar) bar.setAttribute('aria-valuenow', String(pct));
+    if (pct < 100 && !dismissed && window.requestAnimationFrame) {
+      rafId = window.requestAnimationFrame(updateProgress);
+    }
+  }
 
   function dismissSplash() {
     if (dismissed) return;
     dismissed = true;
     if (holdTimer) clearTimeout(holdTimer);
     if (failsafeTimer) clearTimeout(failsafeTimer);
+    if (rafId && window.cancelAnimationFrame) window.cancelAnimationFrame(rafId);
+    var fill = document.getElementById('pd-splash-progress-fill');
+    var pctEl = document.getElementById('pd-splash-pct');
+    if (fill) fill.style.width = '100%';
+    if (pctEl) pctEl.textContent = '100%';
     var el = document.getElementById('pd-boot-splash');
     if (!el) return;
     el.setAttribute('data-dismissing', '1');
@@ -96,7 +110,7 @@
   function scheduleReadyDismiss() {
     if (dismissed) return;
     var elapsed = Date.now() - bootAt;
-    var remaining = Math.max(0, Math.min(1500, targetHoldMs - elapsed));
+    var remaining = Math.max(0, Math.min(3000, targetHoldMs - elapsed));
     if (holdTimer) clearTimeout(holdTimer);
     holdTimer = setTimeout(dismissSplash, remaining);
   }
@@ -117,6 +131,11 @@
     if (sub && lang === 'id') {
       sub.textContent = 'Enam Perspektif. Satu Workspace. Dari Strategi hingga Eksekusi.';
     }
+    var statusEl = document.getElementById('pd-splash-status');
+    if (statusEl && lang === 'id') {
+      statusEl.textContent = 'Memasuki Project Desk...';
+    }
+    updateProgress();
     var skipBtn = document.getElementById('pd-splash-skip');
     if (skipBtn) {
       skipBtn.addEventListener('click', function (e) {
@@ -138,6 +157,6 @@
   });
 
   // Fail-safe: never trap user even if JS hydration fails
-  failsafeTimer = setTimeout(dismissSplash, 3800);
+  failsafeTimer = setTimeout(dismissSplash, 5000);
   window.__PD_DISMISS_SPLASH__ = dismissSplash;
 })();
