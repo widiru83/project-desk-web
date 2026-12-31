@@ -1,7 +1,7 @@
 {
   "name": "Project Desk Web Edition",
   "short_name": "Project Desk",
-  "description": "Offline-first Personal PMO Suite: WBS, Gantt CPM, S-Curve EVM, Risk Register, Cost & AI Copilot.",
+  "description": "Always Free, local-first offline-ready workspace covering Executive, PMO, Agile, Product, Operations & Resource perspectives.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -14,13 +14,19 @@
       "src": "./pwa-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "./pwa-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-512x512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
