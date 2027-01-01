@@ -15,7 +15,7 @@
 
 ## 2. Quick Start (Prebuilt GHCR Image)
 
-1. [Download and extract the installation ZIP](https://widiru83.github.io/project-desk-web/enterprise/project-desk-enterprise-v1.3.6-eval.zip), then open a terminal in the folder containing `docker-compose.yml` and `env.example`. Alternatively, download the [Compose file](https://widiru83.github.io/project-desk-web/enterprise/docker-compose.ghcr.yml) as `docker-compose.yml` and the [environment template](https://widiru83.github.io/project-desk-web/enterprise/env.example) as `env.example`.
+1. [Download and extract the installation ZIP](https://project.widirustudio.com/enterprise/project-desk-enterprise-v1.3.6-eval.zip), then open a terminal in the folder containing `docker-compose.yml` and `env.example`. Alternatively, download the [Compose file](https://project.widirustudio.com/enterprise/docker-compose.ghcr.yml) as `docker-compose.yml` and the [environment template](https://project.widirustudio.com/enterprise/env.example) as `env.example`.
 2. **First install only:** copy `env.example` to `.env`. If `.env` already exists, keep it. Do not regenerate the password for an existing database volume.
    - macOS/Linux: `cp -n env.example .env && chmod 600 .env`
    - PowerShell: `if (-not (Test-Path .env)) { Copy-Item env.example .env }`
@@ -51,4 +51,4 @@
 ## 4. Disclosed Evaluation Scope & Support
 - Single-tenant or multi-user self-hosted evaluation with server-enforced RBAC, organization/workspace isolation, audit logs, and six-perspective UI.
 - Not claimed: SOC2/ISO/FIPS certification or production HA clustering.
-- For feedback or commercial inquiries, see the [Widiru Studio contact section](https://widiru83.github.io/project-desk-web/privacy.html).
+- For feedback or commercial inquiries, see the [Widiru Studio contact section](https://project.widirustudio.com/privacy.html).
