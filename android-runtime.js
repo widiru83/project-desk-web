@@ -2,12 +2,21 @@
   const GDRIVE_CONFIG_KEY = 'project_desk_gdrive_config_v1';
   const PENDING_OAUTH_KEY = 'pd_gdrive_oauth_pending';
   const EDITION_KEY = 'pd_android_edition_v1';
-  const PROJECTS_KEY = 'project_desk_demo_projects';
+  const PRO_LICENSE_KEY = 'pd_pro_license_v1';
+  const PRO_CHECKOUT_URL = 'https://widirustudio.com/#project-desk';
   const FREE_MAX_PROJECTS = 3;
   const SAMPLE_IDS = new Set(['proj-impl-01', 'proj-ops-01', 'proj-hyb-01']);
   const SAMPLE_CODES = new Set(['ERP-CLOUD', 'IT-OPS-2026', 'PORTAL-HYBRID', 'SAMPLE-DATA']);
+  const PRO_PUBLIC_JWK = {
+    kty: 'EC',
+    x: 'Q44CMlSrqW-7z-ZJcBmMgBX4jHs-3mfa924MfMRLioM',
+    y: 'JSRdl3AaMX0pk9yWtETMMzbhqUCjm_cCv9b3N-EZuDY',
+    crv: 'P-256',
+  };
 
-  // 1. Detect edition (?edition=free/pro or Android TWA referrer persists in localStorage)
+  let verifiedLicenseCache = null;
+
+  // 1. Detect edition (?edition=pro unlocks Pro; default across Web/GitHub/Android Free is Free)
   try {
     const params = new URLSearchParams(window.location.search);
     const ed = params.get('edition');
@@ -20,15 +29,40 @@
     }
   } catch {}
 
-  const isFreeEdition = () => {
-    try {
-      return localStorage.getItem(EDITION_KEY) === 'free';
-    } catch {
-      return false;
-    }
-  };
+  function b64UrlToUint8(b64u) {
+    const b64 = b64u.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64u.length + 3) % 4);
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
 
-  const isProEdition = () => {
+  async function verifyProLicenseToken(token) {
+    if (!token || typeof token !== 'string') return null;
+    const clean = token.trim();
+    const parts = clean.split('.');
+    if (parts.length !== 3 || parts[0] !== 'PDPRO-1') return null;
+    try {
+      const key = await crypto.subtle.importKey(
+        'jwk',
+        PRO_PUBLIC_JWK,
+        { name: 'ECDSA', namedCurve: 'P-256' },
+        false,
+        ['verify']
+      );
+      const data = new TextEncoder().encode(parts[1]);
+      const sig = b64UrlToUint8(parts[2]);
+      const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, sig, data);
+      if (!ok) return null;
+      const payload = JSON.parse(new TextDecoder().decode(b64UrlToUint8(parts[1])));
+      if (payload && payload.ed === 'pro') return payload;
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  const isProByApkOrParam = () => {
     try {
       return localStorage.getItem(EDITION_KEY) === 'pro';
     } catch {
@@ -36,8 +70,30 @@
     }
   };
 
-  // 1b. In Pro Edition (?edition=pro), remove "Free" labels and GitHub URLs from the UI
-  if (isProEdition()) {
+  async function isProUnlocked() {
+    if (isProByApkOrParam()) return true;
+    if (verifiedLicenseCache) return true;
+    try {
+      const saved = localStorage.getItem(PRO_LICENSE_KEY);
+      if (!saved) return false;
+      const parsed = await verifyProLicenseToken(saved);
+      if (parsed) {
+        verifiedLicenseCache = parsed;
+        return true;
+      }
+    } catch {}
+    return false;
+  }
+
+  // Pre-verify stored license on startup
+  isProUnlocked().then((pro) => {
+    if (pro) applyProDomIfNeeded();
+  });
+
+  // 1b. In Pro Edition (?edition=pro or activated License Key), remove "Free" labels and GitHub URLs from the UI
+  function applyProDomIfNeeded() {
+    if (window.__pdProDomApplied) return;
+    window.__pdProDomApplied = true;
     document.title = 'Project Desk Pro — Six Perspectives. One Workspace. | Widiru Studio';
     const sanitizeProDom = () => {
       const root = document.getElementById('root');
@@ -59,11 +115,20 @@
         a.setAttribute('href', 'https://project.widirustudio.com/landing.html');
       });
     };
-    window.addEventListener('DOMContentLoaded', () => {
+    const startObserver = () => {
       sanitizeProDom();
       const target = document.getElementById('root') || document.body;
       new MutationObserver(sanitizeProDom).observe(target, { childList: true, subtree: true });
-    });
+    };
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', startObserver);
+    } else {
+      startObserver();
+    }
+  }
+
+  if (isProByApkOrParam()) {
+    applyProDomIfNeeded();
   }
 
   // 2. Google Drive OAuth same-tab redirect callback (Android TWA fallback)
@@ -123,7 +188,6 @@
   window.fetch = async function (input, init) {
     const reqUrl = typeof input === 'string' ? input : input?.url || '';
 
-    // Route Jira Cloud REST API calls through same-origin Cloudflare Pages Function (/api/jira/proxy)
     if (/^https:\/\/[a-zA-Z0-9-]+\.atlassian\.net\/rest\/api\//.test(reqUrl)) {
       const headers = new Headers(init?.headers || (typeof input !== 'string' ? input?.headers : undefined) || {});
       const auth = headers.get('Authorization') || '';
@@ -137,7 +201,6 @@
       });
     }
 
-    // Graceful message for desktop-only local Ollama on Android devices
     if (/^http:\/\/(127\.0\.0\.1|localhost):11434\//.test(reqUrl) && /Android/i.test(navigator.userAgent)) {
       return new Response(
         JSON.stringify({
@@ -150,7 +213,7 @@
     return origFetch(input, init);
   };
 
-  // 5. Free Edition 3-Project Limit (excluding sample-data) without throwing inside Storage.setItem
+  // 5. Free Edition 3-Project Limit (excluding sample-data) + Pro License Key Activation Modal
   function isSampleProject(p) {
     if (!p || typeof p !== 'object') return false;
     if (SAMPLE_IDS.has(p.id) || SAMPLE_CODES.has(String(p.code || '').toUpperCase())) return true;
@@ -159,11 +222,65 @@
     return text.includes('sample-data');
   }
 
-  function showFreeLimitNotice() {
-    const msg =
-      'Batas Project Desk Free: maksimal 3 proyek aktif (tidak termasuk proyek sample-data). Hapus proyek lama atau gunakan Project Desk Pro (Rp 35.000) untuk proyek tak terbatas.';
-    alert(msg);
+  function openProUpgradeModal() {
+    if (document.getElementById('pd-pro-upgrade-modal')) return;
+    const overlay = document.createElement('div');
+    overlay.id = 'pd-pro-upgrade-modal';
+    overlay.style.cssText =
+      'position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,0.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,sans-serif;';
+
+    overlay.innerHTML =
+      '<div style="width:100%;max-width:480px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:24px;color:#f8fafc;box-shadow:0 24px 64px rgba(0,0,0,0.6);">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+      '<span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#38bdf8;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);padding:4px 10px;border-radius:999px;">Project Desk Pro · Rp 35.000</span>' +
+      '<button id="pd-pro-close" type="button" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;line-height:1;">&times;</button>' +
+      '</div>' +
+      '<h3 style="margin:0 0 8px;font-size:19px;font-weight:800;">Batas Edisi Free Tercapai (Maks. 3 Proyek)</h3>' +
+      '<p style="margin:0 0 16px;font-size:13px;line-height:1.55;color:#cbd5e1;">Edisi Free mendukung maksimal <strong>3 proyek aktif</strong> (tidak termasuk proyek <code>sample-data</code>) dengan seluruh menu &amp; fitur terbuka. Untuk membuat proyek tak terbatas, hapus proyek lama atau aktifkan <strong>Project Desk Pro (Rp 35.000 sekali bayar)</strong>.</p>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">' +
+      '<a href="' + PRO_CHECKOUT_URL + '" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 14px;border-radius:10px;">Beli Lisensi Pro (Rp 35.000)</a>' +
+      '<a href="mailto:support@widirustudio.com?subject=Order%20License%20Key%20Project%20Desk%20Pro" style="text-align:center;background:#1e293b;color:#e2e8f0;text-decoration:none;font-weight:600;font-size:13px;padding:10px 14px;border-radius:10px;border:1px solid #334155;">Hubungi Support</a>' +
+      '</div>' +
+      '<div style="border-top:1px solid #1e293b;padding-top:16px;">' +
+      '<label style="display:block;font-size:12px;font-weight:600;color:#cbd5e1;margin-bottom:6px;">Sudah punya License Key Pro?</label>' +
+      '<div style="display:flex;gap:8px;">' +
+      '<input id="pd-pro-key-input" type="text" placeholder="PDPRO-1...." style="flex:1;background:#020617;border:1px solid #334155;border-radius:8px;padding:9px 12px;color:#f8fafc;font-size:12px;font-family:monospace;" />' +
+      '<button id="pd-pro-activate-btn" type="button" style="background:#059669;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;">Aktivasi</button>' +
+      '</div>' +
+      '<div id="pd-pro-key-msg" style="margin-top:8px;font-size:12px;"></div>' +
+      '</div>' +
+      '</div>';
+
+    document.body.appendChild(overlay);
+    overlay.querySelector('#pd-pro-close').addEventListener('click', () => overlay.remove());
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) overlay.remove();
+    });
+
+    const btn = overlay.querySelector('#pd-pro-activate-btn');
+    const input = overlay.querySelector('#pd-pro-key-input');
+    const msgEl = overlay.querySelector('#pd-pro-key-msg');
+
+    btn.addEventListener('click', async () => {
+      const val = input.value.trim();
+      msgEl.style.color = '#94a3b8';
+      msgEl.textContent = 'Memverifikasi lisensi...';
+      const payload = await verifyProLicenseToken(val);
+      if (!payload) {
+        msgEl.style.color = '#f87171';
+        msgEl.textContent = 'License Key tidak valid. Pastikan Anda menyalin seluruh kode PDPRO-1... dengan benar.';
+        return;
+      }
+      localStorage.setItem(PRO_LICENSE_KEY, val);
+      verifiedLicenseCache = payload;
+      applyProDomIfNeeded();
+      msgEl.style.color = '#34d399';
+      msgEl.textContent = 'Berhasil! Project Desk Pro aktif (Unlimited Projects). Silakan klik Create Project kembali.';
+      setTimeout(() => overlay.remove(), 1400);
+    });
   }
+
+  window.openProjectDeskProModal = openProUpgradeModal;
 
   function hookProjectsCreate() {
     const api = window.api;
@@ -171,12 +288,14 @@
     if (api.projects.create.__pdFreeWrapped) return true;
     const origCreate = api.projects.create.bind(api.projects);
     const wrappedCreate = async function (data) {
-      if (isFreeEdition() && typeof api.projects.list === 'function') {
+      const pro = await isProUnlocked();
+      if (!pro && typeof api.projects.list === 'function') {
         const list = await api.projects.list();
         const nonSample = Array.isArray(list) ? list.filter((p) => !isSampleProject(p)) : [];
         if (nonSample.length >= FREE_MAX_PROJECTS) {
+          openProUpgradeModal();
           throw new Error(
-            'Batas Project Desk Free: maksimal 3 proyek aktif (tidak termasuk sample-data). Hapus proyek lama atau gunakan Project Desk Pro (Rp 35.000) untuk proyek tak terbatas.'
+            'Batas Project Desk Free: maksimal 3 proyek aktif (tidak termasuk sample-data). Aktifkan License Key Pro (Rp 35.000) untuk proyek tak terbatas.'
           );
         }
       }
@@ -187,7 +306,5 @@
     return true;
   }
 
-  if (isFreeEdition()) {
-    window.setInterval(hookProjectsCreate, 500);
-  }
+  window.setInterval(hookProjectsCreate, 500);
 })();
