@@ -1,0 +1,144 @@
+(() => {
+  const GDRIVE_CONFIG_KEY = 'project_desk_gdrive_config_v1';
+  const PENDING_OAUTH_KEY = 'pd_gdrive_oauth_pending';
+  const EDITION_KEY = 'pd_android_edition_v1';
+  const PROJECTS_KEY = 'project_desk_demo_projects';
+  const FREE_MAX_PROJECTS = 3;
+  const SAMPLE_IDS = new Set(['proj-impl-01', 'proj-ops-01']);
+  const SAMPLE_CODES = new Set(['ERP-CLOUD', 'SAMPLE-DATA']);
+
+  // 1. Detect edition (?edition=free persists in localStorage for TWA sessions)
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const ed = params.get('edition');
+    if (ed === 'free' || ed === 'pro') {
+      localStorage.setItem(EDITION_KEY, ed);
+    }
+  } catch {}
+
+  const isFreeEdition = () => {
+    try {
+      return localStorage.getItem(EDITION_KEY) === 'free';
+    } catch {
+      return false;
+    }
+  };
+
+  // 2. Google Drive OAuth same-tab redirect callback (Android TWA fallback)
+  try {
+    if (!window.opener && window.location.hash && window.location.hash.includes('access_token=')) {
+      const pending = sessionStorage.getItem(PENDING_OAUTH_KEY) === '1';
+      if (pending) {
+        sessionStorage.removeItem(PENDING_OAUTH_KEY);
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+        const accessToken = hashParams.get('access_token');
+        const expiresIn = Number(hashParams.get('expires_in') || 3600);
+        if (accessToken) {
+          const existing = JSON.parse(localStorage.getItem(GDRIVE_CONFIG_KEY) || '{}');
+          const nextCfg = {
+            ...existing,
+            mode: existing.mode || 'OFF',
+            accessToken,
+            tokenExpiresAt: Date.now() + expiresIn * 1000,
+            lastError: undefined,
+          };
+          localStorage.setItem(GDRIVE_CONFIG_KEY, JSON.stringify(nextCfg));
+          const cleanUrl = window.location.pathname + window.location.search;
+          window.history.replaceState(null, '', cleanUrl);
+          window.addEventListener('DOMContentLoaded', () => {
+            window.dispatchEvent(new CustomEvent('project-desk-gdrive-updated', { detail: nextCfg }));
+          });
+        }
+      }
+    }
+  } catch {}
+
+  // 3. Wrap window.open for Google OAuth in Android TWA / popup-blocked environments
+  const origOpen = window.open.bind(window);
+  window.open = function (url, target, features) {
+    if (typeof url === 'string' && url.startsWith('https://accounts.google.com/o/oauth2/v2/auth')) {
+      const isAndroidTwa =
+        /Android/i.test(navigator.userAgent) &&
+        (window.matchMedia?.('(display-mode: standalone)').matches || document.referrer.startsWith('android-app://'));
+      if (isAndroidTwa) {
+        sessionStorage.setItem(PENDING_OAUTH_KEY, '1');
+        window.location.href = url;
+        return { closed: false, close() {} };
+      }
+      const win = origOpen(url, target, features);
+      if (!win) {
+        sessionStorage.setItem(PENDING_OAUTH_KEY, '1');
+        window.location.href = url;
+        return { closed: false, close() {} };
+      }
+      return win;
+    }
+    return origOpen(url, target, features);
+  };
+
+  // 4. Transparent Jira Cloud CORS Proxy + Android Ollama guard via window.fetch
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async function (input, init) {
+    const reqUrl = typeof input === 'string' ? input : input?.url || '';
+
+    // Route Jira Cloud REST API calls through same-origin Cloudflare Pages Function (/api/jira/proxy)
+    if (/^https:\/\/[a-zA-Z0-9-]+\.atlassian\.net\/rest\/api\//.test(reqUrl)) {
+      const headers = new Headers(init?.headers || (typeof input !== 'string' ? input?.headers : undefined) || {});
+      const auth = headers.get('Authorization') || '';
+      return origFetch('/api/jira/proxy', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(auth ? { Authorization: auth } : {}),
+        },
+        body: JSON.stringify({ targetUrl: reqUrl, authorization: auth }),
+      });
+    }
+
+    // Graceful message for desktop-only local Ollama on Android devices
+    if (/^http:\/\/(127\.0\.0\.1|localhost):11434\//.test(reqUrl) && /Android/i.test(navigator.userAgent)) {
+      return new Response(
+        JSON.stringify({
+          error: 'Local Ollama (127.0.0.1:11434) hanya tersedia di Desktop/PC. Gunakan Built-in PMO Offline di Android.',
+        }),
+        { status: 503, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    return origFetch(input, init);
+  };
+
+  // 5. Free Edition 3-Project Limit (excluding sample-data)
+  function isSampleProject(p) {
+    if (!p || typeof p !== 'object') return false;
+    if (SAMPLE_IDS.has(p.id) || SAMPLE_CODES.has(String(p.code || '').toUpperCase())) return true;
+    if (p.isSampleData === true || p.sampleData === true) return true;
+    const text = `${p.name || ''} ${p.code || ''} ${p.description || ''}`.toLowerCase();
+    return text.includes('sample-data');
+  }
+
+  const origSetItem = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (key, value) {
+    if (this === localStorage && key === PROJECTS_KEY && isFreeEdition()) {
+      try {
+        const nextList = JSON.parse(value);
+        const prevList = JSON.parse(localStorage.getItem(PROJECTS_KEY) || '[]');
+        if (Array.isArray(nextList) && Array.isArray(prevList)) {
+          const nextNonSample = nextList.filter((p) => !isSampleProject(p));
+          const prevNonSample = prevList.filter((p) => !isSampleProject(p));
+          if (nextNonSample.length > FREE_MAX_PROJECTS && nextNonSample.length > prevNonSample.length) {
+            const msg =
+              'Batas Project Desk Free: maksimal 3 proyek aktif (tidak termasuk sample-data). Hapus proyek lama atau gunakan Project Desk Pro (Rp 35.000) untuk proyek tak terbatas.';
+            alert(msg);
+            throw new Error(msg);
+          }
+        }
+      } catch (e) {
+        if (e && String(e.message || '').includes('Batas Project Desk Free')) {
+          throw e;
+        }
+      }
+    }
+    return origSetItem.call(this, key, value);
+  };
+})();

@@ -7,6 +7,7 @@ const CORE_ASSETS = [
   './',
   './index.html',
   './splash-init.js',
+  './android-runtime.js',
   './manifest.webmanifest',
   './favicon.png',
   './apple-touch-icon.png',
