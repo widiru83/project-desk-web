@@ -16,16 +16,32 @@
 
   let verifiedLicenseCache = null;
 
-  // 1. Detect edition (?edition=pro unlocks Pro; default across Web/GitHub/Android Free is Free)
+  // 1. Detect edition:
+  //    - ?edition=pro is ONLY accepted inside Android TWA standalone / Play Store Pro referrer (never in regular browser tabs)
+  //    - Regular Web users unlock Pro exclusively via ECDSA-signed License Key (PDPRO-1...)
   try {
     const params = new URLSearchParams(window.location.search);
     const ed = params.get('edition');
-    if (ed === 'free' || ed === 'pro') {
-      localStorage.setItem(EDITION_KEY, ed);
-    } else if (document.referrer && document.referrer.includes('com.widirustudio.projectdesk.pro')) {
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+    const isProApkRef = Boolean(document.referrer && document.referrer.startsWith('android-app://com.widirustudio.projectdesk.pro'));
+    const isFreeApkRef = Boolean(document.referrer && document.referrer.startsWith('android-app://com.widirustudio.projectdesk') && !isProApkRef);
+
+    if (isProApkRef || (ed === 'pro' && isAndroid && isStandalone)) {
       localStorage.setItem(EDITION_KEY, 'pro');
-    } else if (document.referrer && document.referrer.includes('com.widirustudio.projectdesk')) {
+    } else if (isFreeApkRef || ed === 'free') {
       localStorage.setItem(EDITION_KEY, 'free');
+    } else if (ed === 'pro') {
+      // Clear any spoofed ?edition=pro from non-TWA browser tabs
+      if (localStorage.getItem(EDITION_KEY) === 'pro') {
+        localStorage.removeItem(EDITION_KEY);
+      }
+    }
+
+    if (ed) {
+      params.delete('edition');
+      const qs = params.toString();
+      window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
     }
   } catch {}
 
