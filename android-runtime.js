@@ -7,12 +7,16 @@
   const SAMPLE_IDS = new Set(['proj-impl-01', 'proj-ops-01', 'proj-hyb-01']);
   const SAMPLE_CODES = new Set(['ERP-CLOUD', 'IT-OPS-2026', 'PORTAL-HYBRID', 'SAMPLE-DATA']);
 
-  // 1. Detect edition (?edition=free persists in localStorage for TWA sessions)
+  // 1. Detect edition (?edition=free/pro or Android TWA referrer persists in localStorage)
   try {
     const params = new URLSearchParams(window.location.search);
     const ed = params.get('edition');
     if (ed === 'free' || ed === 'pro') {
       localStorage.setItem(EDITION_KEY, ed);
+    } else if (document.referrer && document.referrer.includes('com.widirustudio.projectdesk.pro')) {
+      localStorage.setItem(EDITION_KEY, 'pro');
+    } else if (document.referrer && document.referrer.includes('com.widirustudio.projectdesk')) {
+      localStorage.setItem(EDITION_KEY, 'free');
     }
   } catch {}
 
@@ -163,11 +167,10 @@
 
   function hookProjectsCreate() {
     const api = window.api;
-    if (!api || !api.projects || typeof api.projects.create !== 'function' || api.projects.__pdFreeHooked) {
-      return Boolean(api && api.projects && api.projects.__pdFreeHooked);
-    }
+    if (!api || !api.projects || typeof api.projects.create !== 'function') return false;
+    if (api.projects.create.__pdFreeWrapped) return true;
     const origCreate = api.projects.create.bind(api.projects);
-    api.projects.create = async function (data) {
+    const wrappedCreate = async function (data) {
       if (isFreeEdition() && typeof api.projects.list === 'function') {
         const list = await api.projects.list();
         const nonSample = Array.isArray(list) ? list.filter((p) => !isSampleProject(p)) : [];
@@ -179,14 +182,12 @@
       }
       return origCreate(data);
     };
-    api.projects.__pdFreeHooked = true;
+    wrappedCreate.__pdFreeWrapped = true;
+    api.projects.create = wrappedCreate;
     return true;
   }
 
   if (isFreeEdition()) {
-    const hookTimer = window.setInterval(() => {
-      if (hookProjectsCreate()) window.clearInterval(hookTimer);
-    }, 150);
-    window.setTimeout(() => window.clearInterval(hookTimer), 15000);
+    window.setInterval(hookProjectsCreate, 500);
   }
 })();
