@@ -146,7 +146,7 @@
     return origFetch(input, init);
   };
 
-  // 5. Free Edition 3-Project Limit (excluding sample-data)
+  // 5. Free Edition 3-Project Limit (excluding sample-data) without throwing inside Storage.setItem
   function isSampleProject(p) {
     if (!p || typeof p !== 'object') return false;
     if (SAMPLE_IDS.has(p.id) || SAMPLE_CODES.has(String(p.code || '').toUpperCase())) return true;
@@ -155,28 +155,37 @@
     return text.includes('sample-data');
   }
 
-  const origSetItem = Storage.prototype.setItem;
-  Storage.prototype.setItem = function (key, value) {
-    if (this === localStorage && key === PROJECTS_KEY && isFreeEdition()) {
-      try {
-        const nextList = JSON.parse(value);
-        const prevList = JSON.parse(localStorage.getItem(PROJECTS_KEY) || '[]');
-        if (Array.isArray(nextList) && Array.isArray(prevList)) {
-          const nextNonSample = nextList.filter((p) => !isSampleProject(p));
-          const prevNonSample = prevList.filter((p) => !isSampleProject(p));
-          if (nextNonSample.length > FREE_MAX_PROJECTS && nextNonSample.length > prevNonSample.length) {
-            const msg =
-              'Batas Project Desk Free: maksimal 3 proyek aktif (tidak termasuk sample-data). Hapus proyek lama atau gunakan Project Desk Pro (Rp 35.000) untuk proyek tak terbatas.';
-            alert(msg);
-            throw new Error(msg);
-          }
-        }
-      } catch (e) {
-        if (e && String(e.message || '').includes('Batas Project Desk Free')) {
-          throw e;
+  function showFreeLimitNotice() {
+    const msg =
+      'Batas Project Desk Free: maksimal 3 proyek aktif (tidak termasuk proyek sample-data). Hapus proyek lama atau gunakan Project Desk Pro (Rp 35.000) untuk proyek tak terbatas.';
+    alert(msg);
+  }
+
+  function hookProjectsCreate() {
+    const api = window.api;
+    if (!api || !api.projects || typeof api.projects.create !== 'function' || api.projects.__pdFreeHooked) {
+      return Boolean(api && api.projects && api.projects.__pdFreeHooked);
+    }
+    const origCreate = api.projects.create.bind(api.projects);
+    api.projects.create = async function (data) {
+      if (isFreeEdition() && typeof api.projects.list === 'function') {
+        const list = await api.projects.list();
+        const nonSample = Array.isArray(list) ? list.filter((p) => !isSampleProject(p)) : [];
+        if (nonSample.length >= FREE_MAX_PROJECTS) {
+          showFreeLimitNotice();
+          return null;
         }
       }
-    }
-    return origSetItem.call(this, key, value);
-  };
+      return origCreate(data);
+    };
+    api.projects.__pdFreeHooked = true;
+    return true;
+  }
+
+  if (isFreeEdition()) {
+    const hookTimer = window.setInterval(() => {
+      if (hookProjectsCreate()) window.clearInterval(hookTimer);
+    }, 150);
+    window.setTimeout(() => window.clearInterval(hookTimer), 15000);
+  }
 })();
