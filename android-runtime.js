@@ -4,8 +4,8 @@
   const EDITION_KEY = 'pd_android_edition_v1';
   const PROJECTS_KEY = 'project_desk_demo_projects';
   const FREE_MAX_PROJECTS = 3;
-  const SAMPLE_IDS = new Set(['proj-impl-01', 'proj-ops-01']);
-  const SAMPLE_CODES = new Set(['ERP-CLOUD', 'SAMPLE-DATA']);
+  const SAMPLE_IDS = new Set(['proj-impl-01', 'proj-ops-01', 'proj-hyb-01']);
+  const SAMPLE_CODES = new Set(['ERP-CLOUD', 'IT-OPS-2026', 'PORTAL-HYBRID', 'SAMPLE-DATA']);
 
   // 1. Detect edition (?edition=free persists in localStorage for TWA sessions)
   try {
