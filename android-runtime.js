@@ -4,7 +4,7 @@
   const EDITION_KEY = 'pd_android_edition_v1';
   const PRO_LICENSE_KEY = 'pd_pro_license_v1';
   const PRO_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.widirustudio.projectdesk.pro';
-  const PRO_CHECKOUT_URL = 'mailto:support@widirustudio.com?subject=Order%20License%20Key%20Project%20Desk%20Pro%20(Rp%2035.000)';
+  const PRO_CHECKOUT_URL = 'https://widirustudio.myscalev.com/checkout-project-desk-pro';
   const FREE_MAX_PROJECTS = 3;
   const SAMPLE_IDS = new Set(['proj-impl-01', 'proj-ops-01', 'proj-hyb-01']);
   const SAMPLE_CODES = new Set(['ERP-CLOUD', 'IT-OPS-2026', 'PORTAL-HYBRID', 'SAMPLE-DATA']);
@@ -256,7 +256,7 @@
       '<p style="margin:0 0 16px;font-size:13px;line-height:1.55;color:#cbd5e1;">Edisi Free mendukung maksimal <strong>3 proyek aktif</strong> (tidak termasuk proyek <code>sample-data</code>) dengan seluruh menu &amp; fitur terbuka. Untuk membuat proyek tak terbatas, hapus proyek lama atau aktifkan <strong>Project Desk Pro (Rp 35.000 sekali bayar)</strong>.</p>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">' +
       '<a href="' + PRO_PLAY_URL + '" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;background:#059669;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 14px;border-radius:10px;">Google Play Pro (Rp 35K)</a>' +
-      '<a href="' + PRO_CHECKOUT_URL + '" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 14px;border-radius:10px;">Beli License Key Web</a>' +
+      '<a href="' + PRO_CHECKOUT_URL + '" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 14px;border-radius:10px;">Beli License Key (QRIS / VA)</a>' +
       '</div>' +
       '<div style="border-top:1px solid #1e293b;padding-top:16px;">' +
       '<label style="display:block;font-size:12px;font-weight:600;color:#cbd5e1;margin-bottom:6px;">Sudah punya License Key Pro?</label>' +
