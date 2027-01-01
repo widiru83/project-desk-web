@@ -14,7 +14,13 @@
 /index.html
   Cache-Control: no-cache, must-revalidate
 
+/android-runtime.js
+  Cache-Control: no-cache, must-revalidate
+
 /labs/index.html
+  Cache-Control: no-cache, must-revalidate
+
+/android-runtime.js
   Cache-Control: no-cache, must-revalidate
 
 /manifest.webmanifest
