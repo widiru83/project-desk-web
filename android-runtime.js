@@ -24,6 +24,44 @@
     }
   };
 
+  const isProEdition = () => {
+    try {
+      return localStorage.getItem(EDITION_KEY) === 'pro';
+    } catch {
+      return false;
+    }
+  };
+
+  // 1b. In Pro Edition (?edition=pro), remove "Free" labels and GitHub URLs from the UI
+  if (isProEdition()) {
+    document.title = 'Project Desk Pro — Six Perspectives. One Workspace. | Widiru Studio';
+    const sanitizeProDom = () => {
+      const root = document.getElementById('root');
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const v = node.nodeValue;
+        if (!v) continue;
+        if (v.includes('Always Free') || v.includes('Free workspace for everyday use')) {
+          node.nodeValue = v
+            .replace(/Always Free Web\s*[·-]\s*Local-First\s*\(Offline-Ready\)/g, 'Pro Edition · Unlimited Projects (Offline-Ready)')
+            .replace(/Always Free Web Edition/g, 'Project Desk Pro Edition')
+            .replace(/Always Free/g, 'Pro Edition')
+            .replace(/Free workspace for everyday use\./g, 'Pro workspace with unlimited active projects.');
+        }
+      }
+      root.querySelectorAll('a[href*="github.com/widiru83"]').forEach((a) => {
+        a.setAttribute('href', 'https://project.widirustudio.com/landing.html');
+      });
+    };
+    window.addEventListener('DOMContentLoaded', () => {
+      sanitizeProDom();
+      const target = document.getElementById('root') || document.body;
+      new MutationObserver(sanitizeProDom).observe(target, { childList: true, subtree: true });
+    });
+  }
+
   // 2. Google Drive OAuth same-tab redirect callback (Android TWA fallback)
   try {
     if (!window.opener && window.location.hash && window.location.hash.includes('access_token=')) {
