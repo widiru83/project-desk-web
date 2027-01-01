@@ -1,11 +1,10 @@
 const CACHE_PREFIX = 'project-desk:' + self.registration.scope;
-const BUILD_ID = '63bd560-stable-v3';
+const BUILD_ID = '63bd560-stable-v4';
 const CACHE_NAME = CACHE_PREFIX + ':' + BUILD_ID;
 const AI_RUNTIME_CACHE = CACHE_PREFIX + ':ai-runtime-v1';
 
 const CORE_ASSETS = [
   './',
-  './index.html',
   './splash-init.js',
   './android-runtime.js',
   './manifest.webmanifest',
@@ -100,6 +99,7 @@ const CORE_ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
   );
@@ -140,9 +140,27 @@ self.addEventListener('fetch', (event) => {
   if (!url.pathname.startsWith(appPath) || (relativePath.includes('/') && !relativePath.startsWith('assets/'))) return;
   if (req.mode === 'navigate' && relativePath && relativePath !== 'index.html') return;
 
-  // Serve the active release as a unit. A waiting update activates only after save.
+  // Network-first for navigation; strip redirected flag so Chrome never throws ERR_FAILED on Cloudflare Pages 308s.
   if (req.mode === 'navigate') {
-    event.respondWith(caches.open(CACHE_NAME).then(async cache => (await cache.match('./index.html')) || fetch(req)));
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok && !res.redirected) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./', clone)).catch(() => {});
+            return res;
+          }
+          return new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers });
+        })
+        .catch(async () => {
+          const cache = await caches.open(CACHE_NAME);
+          const cached = (await cache.match('./')) || (await cache.match('./index.html'));
+          if (!cached) return Response.error();
+          return cached.redirected
+            ? new Response(cached.body, { status: cached.status, statusText: cached.statusText, headers: cached.headers })
+            : cached;
+        })
+    );
     return;
   }
 
