@@ -241,10 +241,30 @@
 
   function openProUpgradeModal() {
     if (document.getElementById('pd-pro-upgrade-modal')) return;
+    const isAndroidTwa =
+      /Android/i.test(navigator.userAgent) &&
+      (window.matchMedia?.('(display-mode: standalone)').matches || document.referrer.startsWith('android-app://'));
     const overlay = document.createElement('div');
     overlay.id = 'pd-pro-upgrade-modal';
     overlay.style.cssText =
       'position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,0.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,sans-serif;';
+
+    const actionsHtml = isAndroidTwa
+      ? '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">' +
+        '<a href="' + PRO_PLAY_URL + '" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;background:#059669;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:11px 14px;border-radius:10px;">Dapatkan Project Desk Pro di Google Play (Rp 35K)</a>' +
+        '</div>'
+      : '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">' +
+        '<a href="' + PRO_PLAY_URL + '" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;background:#059669;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 14px;border-radius:10px;">Google Play Pro (Rp 35K)</a>' +
+        '<a href="' + PRO_CHECKOUT_URL + '" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 14px;border-radius:10px;">Beli License Key (QRIS / VA)</a>' +
+        '</div>' +
+        '<div style="border-top:1px solid #1e293b;padding-top:16px;">' +
+        '<label style="display:block;font-size:12px;font-weight:600;color:#cbd5e1;margin-bottom:6px;">Sudah punya License Key Pro?</label>' +
+        '<div style="display:flex;gap:8px;">' +
+        '<input id="pd-pro-key-input" type="text" placeholder="PDPRO-1...." style="flex:1;background:#020617;border:1px solid #334155;border-radius:8px;padding:9px 12px;color:#f8fafc;font-size:12px;font-family:monospace;" />' +
+        '<button id="pd-pro-activate-btn" type="button" style="background:#059669;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;">Aktivasi</button>' +
+        '</div>' +
+        '<div id="pd-pro-key-msg" style="margin-top:8px;font-size:12px;"></div>' +
+        '</div>';
 
     overlay.innerHTML =
       '<div style="width:100%;max-width:480px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:24px;color:#f8fafc;box-shadow:0 24px 64px rgba(0,0,0,0.6);">' +
@@ -253,19 +273,8 @@
       '<button id="pd-pro-close" type="button" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;line-height:1;">&times;</button>' +
       '</div>' +
       '<h3 style="margin:0 0 8px;font-size:19px;font-weight:800;">Batas Edisi Free Tercapai (Maks. 3 Proyek)</h3>' +
-      '<p style="margin:0 0 16px;font-size:13px;line-height:1.55;color:#cbd5e1;">Edisi Free mendukung maksimal <strong>3 proyek aktif</strong> (tidak termasuk proyek <code>sample-data</code>) dengan seluruh menu &amp; fitur terbuka. Untuk membuat proyek tak terbatas, hapus proyek lama atau aktifkan <strong>Project Desk Pro (Rp 35.000 sekali bayar)</strong>.</p>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">' +
-      '<a href="' + PRO_PLAY_URL + '" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;background:#059669;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 14px;border-radius:10px;">Google Play Pro (Rp 35K)</a>' +
-      '<a href="' + PRO_CHECKOUT_URL + '" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 14px;border-radius:10px;">Beli License Key (QRIS / VA)</a>' +
-      '</div>' +
-      '<div style="border-top:1px solid #1e293b;padding-top:16px;">' +
-      '<label style="display:block;font-size:12px;font-weight:600;color:#cbd5e1;margin-bottom:6px;">Sudah punya License Key Pro?</label>' +
-      '<div style="display:flex;gap:8px;">' +
-      '<input id="pd-pro-key-input" type="text" placeholder="PDPRO-1...." style="flex:1;background:#020617;border:1px solid #334155;border-radius:8px;padding:9px 12px;color:#f8fafc;font-size:12px;font-family:monospace;" />' +
-      '<button id="pd-pro-activate-btn" type="button" style="background:#059669;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;">Aktivasi</button>' +
-      '</div>' +
-      '<div id="pd-pro-key-msg" style="margin-top:8px;font-size:12px;"></div>' +
-      '</div>' +
+      '<p style="margin:0 0 16px;font-size:13px;line-height:1.55;color:#cbd5e1;">Edisi Free mendukung maksimal <strong>3 proyek aktif</strong> (tidak termasuk proyek <code>sample-data</code>) dengan seluruh menu &amp; fitur terbuka. Untuk membuat proyek tak terbatas, hapus proyek lama atau gunakan <strong>Project Desk Pro (Rp 35.000 sekali bayar)</strong>.</p>' +
+      actionsHtml +
       '</div>';
 
     document.body.appendChild(overlay);
@@ -277,6 +286,7 @@
     const btn = overlay.querySelector('#pd-pro-activate-btn');
     const input = overlay.querySelector('#pd-pro-key-input');
     const msgEl = overlay.querySelector('#pd-pro-key-msg');
+    if (!btn || !input || !msgEl) return;
 
     btn.addEventListener('click', async () => {
       const val = input.value.trim();
