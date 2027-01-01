@@ -1,12 +1,12 @@
 const CACHE_PREFIX = 'project-desk:' + self.registration.scope;
-const BUILD_ID = '63bd560-stable-v11';
+const BUILD_ID = '63bd560-stable-v12';
 const CACHE_NAME = CACHE_PREFIX + ':' + BUILD_ID;
 const AI_RUNTIME_CACHE = CACHE_PREFIX + ':ai-runtime-v1';
 
 const CORE_ASSETS = [
   './',
   './splash-init.js',
-  './android-runtime.js?v=20270102v11',
+  './android-runtime.js?v=20270102v12',
   './manifest.webmanifest',
   './favicon.png',
   './apple-touch-icon.png',

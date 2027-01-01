@@ -303,9 +303,46 @@
       applyProDomIfNeeded();
       msgEl.style.color = '#34d399';
       msgEl.textContent = 'Berhasil! Project Desk Pro aktif (Unlimited Projects). Silakan klik Create Project kembali.';
+      updateEditionBadge(true);
       setTimeout(() => overlay.remove(), 1400);
     });
   }
+
+  function updateEditionBadge(isPro) {
+    const existing = document.getElementById('pd-edition-pill');
+    if (isPro) {
+      if (existing) {
+        existing.textContent = 'Pro Unlocked ✓';
+        existing.style.background = 'rgba(5,150,105,0.9)';
+        existing.style.borderColor = '#34d399';
+        existing.style.cursor = 'default';
+      }
+      return;
+    }
+    if (existing) return;
+    const isAndroidTwa =
+      /Android/i.test(navigator.userAgent) &&
+      (window.matchMedia?.('(display-mode: standalone)').matches || document.referrer.startsWith('android-app://'));
+    if (isAndroidTwa) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'pd-edition-pill';
+    btn.type = 'button';
+    btn.textContent = 'Free (Max 3 Projects) · Aktivasi Pro';
+    btn.style.cssText =
+      'position:fixed;right:14px;bottom:14px;z-index:9990;background:rgba(15,23,42,0.92);color:#38bdf8;border:1px solid rgba(56,189,248,0.45);border-radius:999px;padding:6px 12px;font-size:11px;font-weight:700;font-family:system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.35);backdrop-filter:blur(6px);';
+    btn.addEventListener('click', openProUpgradeModal);
+    document.body.appendChild(btn);
+  }
+
+  isProUnlocked().then((pro) => {
+    const initBadge = () => updateEditionBadge(pro);
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initBadge);
+    } else {
+      initBadge();
+    }
+  });
 
   window.openProjectDeskProModal = openProUpgradeModal;
 
