@@ -172,8 +172,9 @@
         const list = await api.projects.list();
         const nonSample = Array.isArray(list) ? list.filter((p) => !isSampleProject(p)) : [];
         if (nonSample.length >= FREE_MAX_PROJECTS) {
-          showFreeLimitNotice();
-          return null;
+          throw new Error(
+            'Batas Project Desk Free: maksimal 3 proyek aktif (tidak termasuk sample-data). Hapus proyek lama atau gunakan Project Desk Pro (Rp 35.000) untuk proyek tak terbatas.'
+          );
         }
       }
       return origCreate(data);
